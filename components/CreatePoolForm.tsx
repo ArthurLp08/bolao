@@ -2,7 +2,8 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createPool, poolSchema, type PoolInput } from "@/actions/pool";
+import { createPool } from "@/actions/pool";
+import { poolSchema, type PoolInput } from "@/lib/schemas";
 
 export default function PoolForm() {
   const {

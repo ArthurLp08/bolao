@@ -2,16 +2,12 @@
 
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
-import { z } from "zod";
-
-export const poolSchema = z.object({ name: z.string().min(3).max(50) });
-
-export type PoolInput = {
-  name: string
-}
+import { poolSchema, type PoolInput } from "@/lib/schemas";
 
 
-export async function createPool(input: unknown) {
+
+
+export async function createPool(input: PoolInput) {
   const parsed = poolSchema.safeParse(input);
 
   if (!parsed.success) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { predictionSchema } from "../lib/schema";
+import { predictionSchema } from "../lib/schemas";
 
 describe("predictionSchema", () => {
   const valid = { matchId: 1, homeScore: 2, awayScore: 1 };
