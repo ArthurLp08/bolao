@@ -1,13 +1,42 @@
 import { z } from "zod";
 
+export type PoolInput = z.infer<typeof poolSchema>;
+export type MatchInput = z.infer<typeof matchSchema>;
+
 export const predictionSchema = z.object({
-    matchId: z.number().int().positive(),
-    homeScore: z.number().int("Use um número inteiro").min(0, "Mínimo 0").max(99, "Máximo 99"),
-    awayScore: z.number().int("Use um número inteiro").min(0, "Mínimo 0").max(99, "Máximo 99")
-})
+  matchId: z.number().int().positive(),
+  homeScore: z
+    .number()
+    .int("Use um número inteiro")
+    .min(0, "Mínimo 0")
+    .max(99, "Máximo 99"),
+  awayScore: z
+    .number()
+    .int("Use um número inteiro")
+    .min(0, "Mínimo 0")
+    .max(99, "Máximo 99"),
+});
 
 export const poolSchema = z.object({ name: z.string().min(3).max(50) });
 
-export type PoolInput = {
-  name: string
-}
+const teamName = z
+  .string()
+  .trim()
+  .min(2, "Mínimo 2 caracteres")
+  .max(40, "Máximo 40 caracteres");
+
+export const matchSchema = z
+  .object({
+    poolId: z.number().int().positive(),
+    homeTeam: teamName,
+    awayTeam: teamName,
+    kickOff: z.coerce.date(),
+  })
+  .refine((d) => d.awayTeam.toLowerCase() !== d.homeTeam.toLowerCase(), {
+    message: "Os times devem ser diferentes",
+    path: ["awayTeam"],
+  })
+  .refine((d) => d.kickOff > new Date(), {
+    message: "A data do jogo deve estar no futuro",
+    path: ["kickOff"],  
+  });

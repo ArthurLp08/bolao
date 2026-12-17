@@ -2,12 +2,12 @@
 
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
-import { poolSchema, type PoolInput } from "@/lib/schemas";
+import { poolSchema } from "@/lib/schemas";
 
 
 
 
-export async function createPool(input: PoolInput) {
+export async function createPool(input: unknown) {
   const parsed = poolSchema.safeParse(input);
 
   if (!parsed.success) {

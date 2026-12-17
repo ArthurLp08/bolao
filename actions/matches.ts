@@ -1,0 +1,26 @@
+"use server";
+
+import { db } from "@/db";
+import { pools, matches } from "@/db/schema";
+import { matchSchema} from "@/lib/schemas";
+import { eq } from "drizzle-orm";
+
+export async function createMatch(input: unknown) {
+  const parsed = matchSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { ok: false as const, errors: parsed.error.flatten().fieldErrors };
+  }
+
+  const [pool] = await db.select({ ownerId: pools.ownerId }).from(pools).where(eq(pools.id, parsed.data.poolId));
+
+  if (!pool) return { ok: false as const, error: "Bolão não encontrado" };
+
+  if (pool.ownerId !== "temp-user"){
+    return { ok: false as const, error: "Apenas o dono pode adicionar uma partida"};
+  }
+
+  const [match] = await db.insert(matches).values({poolId: parsed.data.poolId, awayTeam: parsed.data.awayTeam, homeTeam: parsed.data.homeTeam, kickOff: parsed.data.kickOff}).returning()
+
+    return { ok: true as const, match };
+}
