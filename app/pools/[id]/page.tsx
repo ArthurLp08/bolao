@@ -1,4 +1,5 @@
 import PoolDetails from "@/components/PoolDetails";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 interface PageProps {
@@ -15,6 +16,9 @@ export default function Page({ params }: PageProps) {
 
 async function PoolPage({ params }: PageProps) {
   const { id } = await params;
+  const poolId = Number(id)
 
-  return <PoolDetails id={Number(id)} />;
+  if (!Number.isInteger(poolId) || poolId <= 0) notFound();
+
+  return <PoolDetails id={poolId} />;
 }
