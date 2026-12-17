@@ -3,6 +3,7 @@
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
 import { poolSchema } from "@/lib/schemas";
+import { revalidatePath } from "next/cache";
 
 
 
@@ -27,5 +28,6 @@ export async function createPool(input: unknown) {
 
     //TODO: versão mais robusta que tenta de novo caso o id já exista (raro, mas não impossível)
 
+    revalidatePath("/")
   return { ok: true as const, pool };
 }

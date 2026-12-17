@@ -17,7 +17,7 @@ export const predictionSchema = z.object({
     .max(99, "Máximo 99"),
 });
 
-export const poolSchema = z.object({ name: z.string().min(3).max(50) });
+export const poolSchema = z.object({ name: z.string().min(3, "Mínimo de 3 caracteres").max(50, "Máximo de 40 caracteres") });
 
 const teamName = z
   .string()

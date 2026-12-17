@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createPool } from "@/actions/pool";
 import { poolSchema, type PoolInput } from "@/lib/schemas";
+import { useRef } from "react";
 
 export default function PoolForm() {
   const {
@@ -12,9 +13,11 @@ export default function PoolForm() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<PoolInput>({ resolver: zodResolver(poolSchema) });
+  const ref = useRef<HTMLFormElement>(null);
 
   const onSubmit = async (values: PoolInput) => {
     const result = await createPool(values);
+    ref.current?.reset();
 
     if (!result.ok) {
       setError("name", {
@@ -22,10 +25,11 @@ export default function PoolForm() {
       });
       return;
     }
+
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
+    <form ref={ref} onSubmit={handleSubmit(onSubmit)} className="space-y-2">
       <input
         {...register("name")}
         placeholder="Nome do bolão"
