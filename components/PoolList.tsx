@@ -2,16 +2,17 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
+import { tempUser } from "@/lib/constants";
 
 export default async function PoolList() {
   const myPools = await db
     .select({ id: pools.id, name: pools.name })
     .from(pools)
     .innerJoin(members, eq(members.poolId, pools.id))
-    .where(eq(members.userId, "temp-user")); // TODO: pegar da sessão
+    .where(eq(members.userId, tempUser)); // TODO: pegar da sess�o
 
   if (myPools.length === 0) {
-    return <p>Você ainda não participa de nenhum bolão.</p>;
+    return <p>Voc� ainda n�o participa de nenhum bol�o.</p>;
   }
 
   return (

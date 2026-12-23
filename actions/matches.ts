@@ -3,6 +3,7 @@
 import { db } from "@/db";
 import { pools, matches } from "@/db/schema";
 import { matchSchema} from "@/lib/schemas";
+import { tempUser } from "@/lib/constants";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -17,7 +18,7 @@ export async function createMatch(input: unknown) {
 
   if (!pool) return { ok: false as const, error: "Bolão não encontrado" };
 
-  if (pool.ownerId !== "temp-user"){
+  if (pool.ownerId !== tempUser){
     return { ok: false as const, error: "Apenas o dono pode adicionar uma partida"};
   }
 

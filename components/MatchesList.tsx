@@ -31,7 +31,7 @@ export default async function MatchesList({ id }: { id: number }) {
               {match.homeScore} x {match.awayScore}
             </h1> 
           )}
-          <p>Horario de Inicio: {match.kickOff.toLocaleDateString()} {match.kickOff.toLocaleTimeString()}</p>
+          <p>Inicio: {match.kickOff.toLocaleDateString()} {match.kickOff.toLocaleTimeString()}</p>
         </li>
       ))}
     </ul>
