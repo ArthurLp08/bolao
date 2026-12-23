@@ -1,3 +1,5 @@
+"use server"
+
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
 import { poolSchema } from "@/lib/schemas";
