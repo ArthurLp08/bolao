@@ -24,7 +24,7 @@ export async function createMatch(input: unknown) {
 
   const [match] = await db.insert(matches).values({poolId: parsed.data.poolId, awayTeam: parsed.data.awayTeam, homeTeam: parsed.data.homeTeam, kickOff: parsed.data.kickOff, homeScore: 0, awayScore: 0}).returning()
 
-  revalidatePath("/")
+  revalidatePath(`/pools/${match.poolId}`)
 
   return { ok: true as const, match };
 
