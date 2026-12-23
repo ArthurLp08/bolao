@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { pools, matches } from "@/db/schema";
 import { matchSchema} from "@/lib/schemas";
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 
 export async function createMatch(input: unknown) {
   const parsed = matchSchema.safeParse(input);
@@ -20,7 +21,10 @@ export async function createMatch(input: unknown) {
     return { ok: false as const, error: "Apenas o dono pode adicionar uma partida"};
   }
 
-  const [match] = await db.insert(matches).values({poolId: parsed.data.poolId, awayTeam: parsed.data.awayTeam, homeTeam: parsed.data.homeTeam, kickOff: parsed.data.kickOff}).returning()
+  const [match] = await db.insert(matches).values({poolId: parsed.data.poolId, awayTeam: parsed.data.awayTeam, homeTeam: parsed.data.homeTeam, kickOff: parsed.data.kickOff, homeScore: 0, awayScore: 0}).returning()
 
-    return { ok: true as const, match };
+  revalidatePath("/")
+
+  return { ok: true as const, match };
+
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export type PoolInput = z.infer<typeof poolSchema>;
 export type MatchInput = z.infer<typeof matchSchema>;
+export type MatchOutput = z.output<typeof matchSchema>;
 
 export const predictionSchema = z.object({
   matchId: z.number().int().positive(),
@@ -17,7 +18,7 @@ export const predictionSchema = z.object({
     .max(99, "Máximo 99"),
 });
 
-export const poolSchema = z.object({ name: z.string().min(3, "Mínimo de 3 caracteres").max(50, "Máximo de 40 caracteres") });
+export const poolSchema = z.object({ name: z.string().min(3, "Mínimo de 3 caracteres").max(50, "Máximo de 50 caracteres") });
 
 const teamName = z
   .string()
