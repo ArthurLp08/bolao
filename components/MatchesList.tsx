@@ -1,4 +1,4 @@
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, or, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { matches, predictions } from "@/db/schema";
 import PredictionForm from "./PredictionForm";
@@ -15,38 +15,44 @@ export default async function MatchesList({ id }: { id: number }) {
       awayScore: matches.awayScore,
     })
     .from(matches)
-    .where(eq(matches.poolId, id)); // TODO: pegar da sessão
-
+    .where(eq(matches.poolId, id));
+    
   if (myMatches.length === 0) {
     return <p>Esse bolão ainda não tem partidas.</p>;
   }
 
+  const now = new Date();
   const matchIds = myMatches.map((m) => m.id);
 
   const myPredictions = await db
-    .select()
+    .select({userId: predictions.userId ,matchId: predictions.matchId, homeScore: predictions.homeScore, awayScore: predictions.awayScore})
     .from(predictions)
+    .innerJoin(matches, eq(matches.id, predictions.matchId))
     .where(
       and(
-        eq(predictions.userId, tempUser),
         inArray(predictions.matchId, matchIds),
-      ),
+        or(eq(predictions.userId, tempUser), lte(matches.kickOff, now))
+      )
     );
 
-  const predictionByMatch = new Map(myPredictions.map((p) => [p.matchId, p]));
+  const mine = myPredictions.filter((p) => p.userId === tempUser);
+  const mineByMatch = new Map(mine.map((p) => [p.matchId, p]));
+
+  const others = myPredictions.filter((p) => p.userId !== tempUser);
+
 
   return (
     <ul className="space-y-2">
       {myMatches.map((match) => {
-        const date = new Date();
-        const mine = predictionByMatch.get(match.id);
+        const mineInMatch = mineByMatch.get(match.id)
+        const othersInMatch = others.filter((p) => p.matchId === match.id)
 
         return (
           <li key={match.id}>
             <h1>
               {match.homeTeam} x {match.awayTeam}
             </h1>{" "}
-            {match.kickOff <= date && (
+            {match.kickOff <= now && (
               <h1>
                 {match.homeScore} x {match.awayScore}
               </h1>
@@ -55,19 +61,31 @@ export default async function MatchesList({ id }: { id: number }) {
               Inicio: {match.kickOff.toLocaleDateString()}{" "}
               {match.kickOff.toLocaleTimeString()}
             </p>
-            {!mine && match.kickOff <= date ? (
+            {!mineInMatch && match.kickOff <= now ? (
               <p>Você não palpitou nesse jogo</p>
             ) : (
-              <PredictionForm
-                locked={match.kickOff <= date}
-                matchId={match.id}
-                initial={
-                  mine
-                    ? { homeScore: mine.homeScore, awayScore: mine.awayScore }
-                    : undefined
-                }
-              />
+              <>
+                <p>Seu Palpite</p>
+                <PredictionForm
+                  locked={match.kickOff <= now}
+                  matchId={match.id}
+                  initial={
+                    mineInMatch
+                      ? { homeScore: mineInMatch?.homeScore, awayScore: mineInMatch?.awayScore }
+                      : undefined
+                  }
+                />
+              </>
+
             )}
+            {match.kickOff <= now && othersInMatch ? (
+              <>
+            <h1>Palpites da Galera</h1>
+            {othersInMatch.map((p) => (
+              <p>{p.awayScore} x {p.homeScore}</p>
+            ))}
+            
+            </>) : ( "" )}
           </li>
         );
       })}
