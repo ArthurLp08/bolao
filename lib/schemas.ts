@@ -3,6 +3,7 @@ import { z } from "zod";
 export type PoolInput = z.infer<typeof poolSchema>;
 export type MatchInput = z.infer<typeof matchSchema>;
 export type MatchOutput = z.output<typeof matchSchema>;
+export type PredictionInput = z.infer<typeof predictionSchema>;
 
 export const predictionSchema = z.object({
   matchId: z.number().int().positive(),
