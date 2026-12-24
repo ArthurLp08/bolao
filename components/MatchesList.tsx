@@ -16,7 +16,7 @@ export default async function MatchesList({ id }: { id: number }) {
     })
     .from(matches)
     .where(eq(matches.poolId, id));
-    
+
   if (myMatches.length === 0) {
     return <p>Esse bolão ainda não tem partidas.</p>;
   }
@@ -25,14 +25,19 @@ export default async function MatchesList({ id }: { id: number }) {
   const matchIds = myMatches.map((m) => m.id);
 
   const myPredictions = await db
-    .select({userId: predictions.userId ,matchId: predictions.matchId, homeScore: predictions.homeScore, awayScore: predictions.awayScore})
+    .select({
+      userId: predictions.userId,
+      matchId: predictions.matchId,
+      homeScore: predictions.homeScore,
+      awayScore: predictions.awayScore,
+    })
     .from(predictions)
     .innerJoin(matches, eq(matches.id, predictions.matchId))
     .where(
       and(
         inArray(predictions.matchId, matchIds),
-        or(eq(predictions.userId, tempUser), lte(matches.kickOff, now))
-      )
+        or(eq(predictions.userId, tempUser), lte(matches.kickOff, now)),
+      ),
     );
 
   const mine = myPredictions.filter((p) => p.userId === tempUser);
@@ -40,12 +45,11 @@ export default async function MatchesList({ id }: { id: number }) {
 
   const others = myPredictions.filter((p) => p.userId !== tempUser);
 
-
   return (
     <ul className="space-y-2">
       {myMatches.map((match) => {
-        const mineInMatch = mineByMatch.get(match.id)
-        const othersInMatch = others.filter((p) => p.matchId === match.id)
+        const mineInMatch = mineByMatch.get(match.id);
+        const othersInMatch = others.filter((p) => p.matchId === match.id);
 
         return (
           <li key={match.id}>
@@ -58,8 +62,12 @@ export default async function MatchesList({ id }: { id: number }) {
               </h1>
             )}
             <p>
-              Inicio: {match.kickOff.toLocaleDateString()}{" "}
-              {match.kickOff.toLocaleTimeString()}
+              Inicio:{" "}
+              {match.kickOff.toLocaleString("pt-BR", {
+                timeZone: "America/Fortaleza",
+                dateStyle: "short",
+                timeStyle: "short",
+              })}
             </p>
             {!mineInMatch && match.kickOff <= now ? (
               <p>Você não palpitou nesse jogo</p>
@@ -71,21 +79,27 @@ export default async function MatchesList({ id }: { id: number }) {
                   matchId={match.id}
                   initial={
                     mineInMatch
-                      ? { homeScore: mineInMatch?.homeScore, awayScore: mineInMatch?.awayScore }
+                      ? {
+                          homeScore: mineInMatch?.homeScore,
+                          awayScore: mineInMatch?.awayScore,
+                        }
                       : undefined
                   }
                 />
               </>
-
             )}
-            {match.kickOff <= now && othersInMatch ? (
+            {match.kickOff <= now && othersInMatch.length > 0 ? (
               <>
-            <h1>Palpites da Galera</h1>
-            {othersInMatch.map((p) => (
-              <p>{p.awayScore} x {p.homeScore}</p>
-            ))}
-            
-            </>) : ( "" )}
+                <h1>Palpites da Galera</h1>
+                {othersInMatch.map((p) => (
+                  <p key={p.userId}>
+                    {p.homeScore} x {p.awayScore}
+                  </p>
+                ))}
+              </>
+            ) : (
+              ""
+            )}
           </li>
         );
       })}
