@@ -4,6 +4,7 @@ export type PoolInput = z.infer<typeof poolSchema>;
 export type MatchInput = z.infer<typeof matchSchema>;
 export type MatchOutput = z.output<typeof matchSchema>;
 export type PredictionInput = z.infer<typeof predictionSchema>;
+export type ResultInput = PredictionInput
 
 const scoreField = z.number().int("Use um número inteiro").min(0, "Mínimo 0").max(99, "Máximo 99");
 

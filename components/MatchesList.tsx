@@ -1,8 +1,10 @@
 import { eq, and, inArray, or, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { matches, predictions } from "@/db/schema";
+import { matches, pools, predictions } from "@/db/schema";
 import PredictionForm from "./PredictionForm";
 import { tempUser } from "@/lib/constants";
+import { match } from "node:assert";
+import ResultForm from "./ResultForm";
 
 export default async function MatchesList({ id }: { id: number }) {
   const myMatches = await db
@@ -20,6 +22,11 @@ export default async function MatchesList({ id }: { id: number }) {
   if (myMatches.length === 0) {
     return <p>Esse bolão ainda não tem partidas.</p>;
   }
+
+  const [owner] = await db
+    .select({ ownerId: pools.ownerId })
+    .from(pools)
+    .where(eq(pools.id, id));
 
   const now = new Date();
   const matchIds = myMatches.map((m) => m.id);
@@ -69,6 +76,12 @@ export default async function MatchesList({ id }: { id: number }) {
                 timeStyle: "short",
               })}
             </p>
+            {owner.ownerId === tempUser && (
+              <>
+                <h1>Definir resultado</h1>
+                <ResultForm key={match.id} matchId={match.id} />
+              </>
+            )}
             {!mineInMatch && match.kickOff <= now ? (
               <p>Você não palpitou nesse jogo</p>
             ) : (
