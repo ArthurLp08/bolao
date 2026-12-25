@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createPool } from "@/actions/pool";
+import { createPool } from "@/actions/pools";
 import { poolSchema, type PoolInput } from "@/lib/schemas";
 import { useRef } from "react";
 

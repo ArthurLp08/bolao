@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { predictionSchema, type PredictionInput } from "@/lib/schemas";
-import { createPrediction } from "@/actions/prediction";
+import { createPrediction } from "@/actions/predictions";
 
 export default function PredictionForm({
   matchId,

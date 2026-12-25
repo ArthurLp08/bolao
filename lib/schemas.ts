@@ -5,19 +5,15 @@ export type MatchInput = z.infer<typeof matchSchema>;
 export type MatchOutput = z.output<typeof matchSchema>;
 export type PredictionInput = z.infer<typeof predictionSchema>;
 
+const scoreField = z.number().int("Use um número inteiro").min(0, "Mínimo 0").max(99, "Máximo 99");
+
 export const predictionSchema = z.object({
   matchId: z.number().int().positive(),
-  homeScore: z
-    .number()
-    .int("Use um número inteiro")
-    .min(0, "Mínimo 0")
-    .max(99, "Máximo 99"),
-  awayScore: z
-    .number()
-    .int("Use um número inteiro")
-    .min(0, "Mínimo 0")
-    .max(99, "Máximo 99"),
+  homeScore: scoreField,
+  awayScore: scoreField
 });
+
+export const resultSchema = predictionSchema;
 
 export const poolSchema = z.object({ name: z.string().min(3, "Mínimo de 3 caracteres").max(50, "Máximo de 50 caracteres") });
 
