@@ -1,1 +1,1 @@
-export const tempUser = "user"
+export const tempUser = "temp-user"
