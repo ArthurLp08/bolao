@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildRanking } from "../lib/rankings";
-import type { RankingMatch, RankingPrediction } from "../lib/rankings";
+import { buildRanking } from "../lib/ranking";
+import type { RankingMatch, RankingPrediction } from "../lib/ranking";
 
 const matches: RankingMatch[] = [
   { id: 1, homeScore: 2, awayScore: 1 }, // resultado: 2x1

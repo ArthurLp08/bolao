@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import MatchForm from "./CreateMatchForm";
 import MatchesList from "./MatchesList";
+import Ranking from "./Ranking";
 
 interface PoolDetailsProps {
   id: number;
@@ -23,6 +24,7 @@ export default async function PoolDetails({ id }: PoolDetailsProps) {
       <p className="mb-4 text-2xl font-bold">Codigo: {pool.inviteCode}</p>
       <MatchForm id={id} />
       <MatchesList id={id} />
+      <Ranking poolId={id} />
     </main>
   );
 }

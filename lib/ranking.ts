@@ -1,4 +1,4 @@
-import { calculatePoints, type Score } from "../lib/scoring";
+import { calculatePoints, type Score } from "./scoring";
 
 export type RankingMatch = {
   id: number;
