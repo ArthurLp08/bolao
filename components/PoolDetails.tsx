@@ -31,4 +31,3 @@ export default async function PoolDetails({ id }: PoolDetailsProps) {
   );
 }
 
-// TODO: verificar se o usuário é membro deste bolão
