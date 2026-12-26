@@ -1,13 +1,12 @@
-"use server"
+"use server";
 
 import { db } from "@/db";
 import { pools, members } from "@/db/schema";
-import { poolSchema } from "@/lib/schemas";
+import { joinSchema, poolSchema } from "@/lib/schemas";
 import { tempUser } from "@/lib/constants";
 import { revalidatePath } from "next/cache";
-
-
-
+import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
 
 export async function createPool(input: unknown) {
   const parsed = poolSchema.safeParse(input);
@@ -25,10 +24,28 @@ export async function createPool(input: unknown) {
     })
     .returning();
 
-    await db.insert(members).values({ userId: tempUser, poolId: pool.id }); //TODO: pegar a sess�o
+  await db.insert(members).values({ userId: tempUser, poolId: pool.id }); //TODO: pegar a sess�o
 
-    //TODO: vers�o mais robusta que tenta de novo caso o id j� exista (raro, mas n�o imposs�vel)
+  //TODO: vers�o mais robusta que tenta de novo caso o id j� exista (raro, mas n�o imposs�vel)
 
-    revalidatePath("/")
+  revalidatePath("/");
   return { ok: true as const, pool };
+}
+
+export async function joinPool(input: unknown) {
+  const parsed = joinSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false as const, errors: parsed.error.flatten().fieldErrors };
+  }
+
+  const [pool] = await db
+    .select({ id: pools.id })
+    .from(pools)
+    .where(eq(pools.inviteCode, parsed.data.inviteCode));
+
+  if (!pool) return { ok: false as const, error: "Codigo não encontrado" };
+
+  await db.insert(members).values({ poolId: pool.id, userId: tempUser }).onConflictDoNothing();
+
+  redirect(`/pools/${pool.id}`);
 }
