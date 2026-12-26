@@ -80,7 +80,7 @@ export default async function MatchesList({ id }: { id: number }) {
                 timeStyle: "short",
               })}
             </p>
-            {owner.ownerId === userId && (
+            {(owner.ownerId === userId && now >= match.kickOff) && (
               <>
                 <h1>Definir resultado</h1>
                 <ResultForm key={match.id} matchId={match.id} />
