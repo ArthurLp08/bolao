@@ -107,13 +107,13 @@ export const pools = pgTable("pools", {
   name: text("name").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   inviteCode: text("invite_code").unique().notNull(),
-  ownerId: text("owner_id").notNull(),
+  ownerId: text("owner_id").notNull().references(() => user.id, {onDelete: "cascade"}),
 });
 
 export const members = pgTable(
   "members",
   {
-    userId: text("user_id").notNull(),
+    userId: text("user_id").notNull().references(() => user.id, {onDelete: "cascade"}),
     poolId: integer("pool_id")
       .notNull()
       .references(() => pools.id, { onDelete: "cascade" }),
@@ -137,7 +137,7 @@ export const predictions = pgTable(
   "predictions",
   {
     id: serial("id").primaryKey(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id").notNull().references(() => user.id, {onDelete: "cascade"}),
     matchId: integer("match_id")
       .notNull()
       .references(() => matches.id, { onDelete: "cascade" }),

@@ -1,6 +1,6 @@
 import { eq, and, inArray, or, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { matches, pools, predictions } from "@/db/schema";
+import { matches, pools, predictions, user } from "@/db/schema";
 import PredictionForm from "./PredictionForm";
 import ResultForm from "./ResultForm";
 import { getCurrentUserId } from "@/lib/session";
@@ -35,11 +35,13 @@ export default async function MatchesList({ id }: { id: number }) {
     .select({
       userId: predictions.userId,
       matchId: predictions.matchId,
+      userName: user.name,
       homeScore: predictions.homeScore,
       awayScore: predictions.awayScore,
     })
     .from(predictions)
     .innerJoin(matches, eq(matches.id, predictions.matchId))
+    .innerJoin(user, eq(user.id, predictions.userId))
     .where(
       and(
         inArray(predictions.matchId, matchIds),
@@ -51,6 +53,8 @@ export default async function MatchesList({ id }: { id: number }) {
   const mineByMatch = new Map(mine.map((p) => [p.matchId, p]));
 
   const others = myPredictions.filter((p) => p.userId !== userId);
+
+  
 
   return (
     <ul className="space-y-2">
@@ -106,7 +110,7 @@ export default async function MatchesList({ id }: { id: number }) {
                 <h1>Palpites da Galera</h1>
                 {othersInMatch.map((p) => (
                   <p key={p.userId}>
-                    {p.homeScore} x {p.awayScore}
+                    {p.userName} - {p.homeScore} x {p.awayScore}
                   </p>
                 ))}
               </>

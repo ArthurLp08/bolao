@@ -1,7 +1,7 @@
 import PoolDetails from "@/components/PoolDetails";
 import { getPoolForMember } from "@/lib/pools";
 import { getCurrentUserId } from "@/lib/session";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 interface PageProps {
@@ -20,6 +20,8 @@ async function PoolPage({ params }: PageProps) {
   const userId = await getCurrentUserId();
   const { id } = await params;
   const poolId = Number(id)
+
+  if (!userId) redirect("/login")
 
   const pool = await getPoolForMember(poolId, userId);
   if (!pool) notFound();
