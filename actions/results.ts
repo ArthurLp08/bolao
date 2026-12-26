@@ -2,12 +2,13 @@
 
 import { db } from "@/db";
 import { matches, pools } from "@/db/schema";
-import { tempUser } from "@/lib/constants";
 import { resultSchema } from "@/lib/schemas";
+import { getCurrentUserId } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function setResult(input: unknown) {
+  const userId = await getCurrentUserId();
   const parsed = resultSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -28,7 +29,7 @@ export async function setResult(input: unknown) {
     .from(pools)
     .where(eq(pools.id, match.poolId));
 
-  if (owner.ownerId !== tempUser) {
+  if (owner.ownerId !== userId) {
     return { ok: false as const, error: "Você não é dono deste bolão" };
   }
 

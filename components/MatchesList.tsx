@@ -2,11 +2,11 @@ import { eq, and, inArray, or, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { matches, pools, predictions } from "@/db/schema";
 import PredictionForm from "./PredictionForm";
-import { tempUser } from "@/lib/constants";
-import { match } from "node:assert";
 import ResultForm from "./ResultForm";
+import { getCurrentUserId } from "@/lib/session";
 
 export default async function MatchesList({ id }: { id: number }) {
+  const userId = await getCurrentUserId();
   const myMatches = await db
     .select({
       id: matches.id,
@@ -43,14 +43,14 @@ export default async function MatchesList({ id }: { id: number }) {
     .where(
       and(
         inArray(predictions.matchId, matchIds),
-        or(eq(predictions.userId, tempUser), lte(matches.kickOff, now)),
+        or(eq(predictions.userId, userId), lte(matches.kickOff, now)),
       ),
     );
 
-  const mine = myPredictions.filter((p) => p.userId === tempUser);
+  const mine = myPredictions.filter((p) => p.userId === userId);
   const mineByMatch = new Map(mine.map((p) => [p.matchId, p]));
 
-  const others = myPredictions.filter((p) => p.userId !== tempUser);
+  const others = myPredictions.filter((p) => p.userId !== userId);
 
   return (
     <ul className="space-y-2">
@@ -76,7 +76,7 @@ export default async function MatchesList({ id }: { id: number }) {
                 timeStyle: "short",
               })}
             </p>
-            {owner.ownerId === tempUser && (
+            {owner.ownerId === userId && (
               <>
                 <h1>Definir resultado</h1>
                 <ResultForm key={match.id} matchId={match.id} />
