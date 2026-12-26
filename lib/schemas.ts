@@ -6,8 +6,20 @@ export type MatchOutput = z.output<typeof matchSchema>;
 export type PredictionInput = z.infer<typeof predictionSchema>;
 export type ResultInput = PredictionInput;
 export type JoinInput = z.infer<typeof joinSchema>;
+export type SignUpInput = z.infer<typeof signUpSchema>;
+export type LogInInput = z.infer<typeof logInSchema>;
 
 const scoreField = z.number().int("Use um número inteiro").min(0, "Mínimo 0").max(99, "Máximo 99");
+
+export const signUpSchema = z.object({
+  email: z.string().min(2).max(50).email(),
+  password: z.string().min(6),
+  name: z.string().min(3).max(50)
+})
+export const logInSchema = z.object({
+  email: z.string().min(2).max(50).email(),
+  password: z.string().min(6),
+})
 
 export const predictionSchema = z.object({
   matchId: z.number().int().positive(),
