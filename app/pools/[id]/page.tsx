@@ -10,7 +10,17 @@ interface PageProps {
 
 export default function Page({ params }: PageProps) {
   return (
-    <Suspense fallback={<p>Carregando bolão...</p>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 pb-24 pt-12 sm:px-8">
+          <div className="h-4 w-28 rounded skeleton" />
+          <div className="h-9 w-64 rounded skeleton" />
+          <div className="h-16 w-full rounded skeleton" />
+          <div className="h-20 w-full rounded skeleton" />
+          <div className="h-20 w-full rounded skeleton" />
+        </div>
+      }
+    >
       <PoolPage params={params} />
     </Suspense>
   );

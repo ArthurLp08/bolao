@@ -1,26 +1,190 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --bg: #f8f8f6;
+  --surface: #ffffff;
+  --line: #e4e4de;
+  --line-strong: #cecec5;
+  --ink: #151613;
+  --ink-muted: #6b6e66;
+  --ink-subtle: #9a9d95;
+  --accent: #c6f135;
+  --accent-hover: #b8e627;
+  --accent-fg: #151613;
+  --accent-ink: #3d5c05;
+  --success: #1e7a4b;
+  --success-bg: #e7f4ec;
+  --warning: #9a6210;
+  --warning-bg: #f7efe0;
+  --danger: #c0392b;
+  --danger-bg: #fbeae8;
+  --hover: #f0f0eb;
+  --ring: #3d5c05;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not(.light) {
+    color-scheme: dark;
+    --bg: #0c0d0b;
+    --surface: #141613;
+    --line: #262924;
+    --line-strong: #383c35;
+    --ink: #f1f2ec;
+    --ink-muted: #969b90;
+    --ink-subtle: #686d63;
+    --accent: #c6f135;
+    --accent-hover: #d4f759;
+    --accent-fg: #12140f;
+    --accent-ink: #c6f135;
+    --success: #65d69b;
+    --success-bg: #12261c;
+    --warning: #e7b85e;
+    --warning-bg: #2a2113;
+    --danger: #f27c6f;
+    --danger-bg: #2e1916;
+    --hover: #1b1e19;
+    --ring: #c6f135;
   }
 }
 
+:root.dark {
+  color-scheme: dark;
+  --bg: #0c0d0b;
+  --surface: #141613;
+  --line: #262924;
+  --line-strong: #383c35;
+  --ink: #f1f2ec;
+  --ink-muted: #969b90;
+  --ink-subtle: #686d63;
+  --accent: #c6f135;
+  --accent-hover: #d4f759;
+  --accent-fg: #12140f;
+  --accent-ink: #c6f135;
+  --success: #65d69b;
+  --success-bg: #12261c;
+  --warning: #e7b85e;
+  --warning-bg: #2a2113;
+  --danger: #f27c6f;
+  --danger-bg: #2e1916;
+  --hover: #1b1e19;
+  --ring: #c6f135;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-subtle: var(--ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-hover: var(--hover);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary {
+  list-style: none;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.skeleton {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+  background: var(--line);
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+.theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .theme-icon-sun {
+    display: block;
+  }
+  :root:not(.light) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root.dark .theme-icon-sun {
+  display: block;
+}
+
+:root.dark .theme-icon-moon {
+  display: none;
+}
+
+:root.light .theme-icon-sun {
+  display: none;
+}
+
+:root.light .theme-icon-moon {
+  display: block;
 }

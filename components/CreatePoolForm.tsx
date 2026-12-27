@@ -4,20 +4,21 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createPool } from "@/actions/pools";
 import { poolSchema, type PoolInput } from "@/lib/schemas";
-import { useRef } from "react";
+import Button from "@/components/ui/Button";
+import Field from "@/components/ui/Field";
 
 export default function PoolForm() {
   const {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<PoolInput>({ resolver: zodResolver(poolSchema) });
-  const ref = useRef<HTMLFormElement>(null);
 
   const onSubmit = async (values: PoolInput) => {
     const result = await createPool(values);
-    ref.current?.reset();
+    reset();
 
     if (!result.ok) {
       setError("name", {
@@ -25,18 +26,20 @@ export default function PoolForm() {
       });
       return;
     }
-
   };
 
   return (
-    <form ref={ref} onSubmit={handleSubmit(onSubmit)} className="space-y-2">
-      <input
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+      <Field
+        label="Nome do bolão"
+        placeholder="Ex. Copa da Turma"
+        maxLength={50}
+        error={errors.name?.message}
         {...register("name")}
-        placeholder="Nome do bolão"
-        className="border p-2"
       />
-      {errors.name && <p>{errors.name.message}</p>}
-      <button disabled={isSubmitting}>Criar bolão</button>
+      <Button type="submit" disabled={isSubmitting} className="w-full">
+        {isSubmitting ? "Criando..." : "Criar bolão"}
+      </Button>
     </form>
   );
 }
