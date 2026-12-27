@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Placar Bolão
 
-## Getting Started
+Um app de bolão de futebol entre amigos, feito com Next.js para praticar desenvolvimento full-stack: banco de dados, autenticação, validação no servidor, autorização e regras de negócio reais.
 
-First, run the development server:
+**Demo ao vivo:** https://placarbolao.vercel.app
+
+![Home do Placar Bolão](./docs/home.jpg)
+
+## Como funciona
+
+1. Você cria uma conta e um bolão (ou entra em um pelo código de convite).
+2. O dono cadastra os jogos.
+3. Cada participante palpita o placar até o início da partida.
+4. Depois do jogo, o dono lança o resultado e o ranking é atualizado.
+
+### Regras de pontuação
+
+| Situação | Pontos |
+|---|---|
+| Placar exato | 5 |
+| Acertou só o vencedor ou o empate | 3 |
+| Errou | 0 |
+
+Desempate no ranking: mais placares exatos.
+
+### Regras do bolão
+
+- O palpite **trava** quando o jogo começa.
+- Palpites dos outros só ficam **visíveis depois do início** do jogo.
+- Só o **dono** cadastra jogos e lança resultados.
+- Só **membros** acessam o bolão.
+
+## Funcionalidades
+
+- Cadastro e login com email e senha
+- Criação de bolões com código de convite
+- Entrada em bolões por código
+- Cadastro de jogos (somente dono)
+- Palpites com atualização (upsert)
+- Resultado dos jogos (somente dono)
+- Ranking calculado na leitura
+- Dados de exemplo (seed) para testes
+
+## Stack
+
+| Tecnologia | Por que está aqui |
+|---|---|
+| Next.js (App Router) + TypeScript | Rotas, Server Components e Server Actions |
+| Tailwind CSS | Estilização |
+| PostgreSQL (Neon) | Banco de dados |
+| Drizzle ORM | Schema tipado e consultas |
+| Better Auth | Cadastro, login e sessões |
+| Zod | Validação, usada no formulário e no servidor |
+| React Hook Form | Formulários com erros por campo |
+| Vitest + Testing Library | Testes unitários e de componente |
+
+## Como rodar
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/ArthurLp08/<nome-do-repositorio>
+cd <nome-do-repositorio>
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Crie um `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+DATABASE_URL="sua-connection-string-do-neon"
+BETTER_AUTH_SECRET="uma-string-longa-e-aleatoria"
+BETTER_AUTH_URL="http://localhost:3000"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Crie as tabelas e rode:
 
-## Learn More
+```bash
+npm run db:push
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Acesse [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Testes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test
+```
 
-## Deploy on Vercel
+Cobertura: `calculatePoints`, `buildRanking`, os schemas Zod (`predictionSchema`, `matchSchema`) e as regras de validação.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Decisões técnicas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Validação nos dois lados.**
+O mesmo schema Zod valida no navegador (React Hook Form) e no servidor (Server Actions). <explique por que a validação do servidor é a que garante a segurança>
+
+**Autorização dentro de cada action e consulta.**
+Esconder um botão é só conforto: qualquer pessoa pode chamar uma Server Action direto. Por isso cada action busca o dono e a participação **no banco** e nunca confia em `userId`, `ownerId` ou `poolId` vindos do cliente.
+
+**Privacidade na consulta, não no JSX.**
+Os palpites dos outros só saem do banco depois do início do jogo (filtro `OR` na consulta). Se fossem escondidos só na tela, apareceriam na aba Network.
+
+**Lógica de pontuação e ranking como funções puras.**
+`calculatePoints` e `buildRanking` não conhecem o banco nem o React, o que as torna fáceis de testar. <explique por que o ranking é calculado na leitura e não gravado no banco>
+
+**Upsert nos palpites.**
+`onConflictDoUpdate` no par `(userId, matchId)` é atômico e evita duplicidade mesmo com requisições simultâneas, além do `unique` no banco.
+
+**Entrada por código com `onConflictDoNothing`.**
+Entrar duas vezes no mesmo bolão não gera erro nem linha duplicada.
+
+**Server Components lendo o banco direto, dentro de `<Suspense>`.**
+Com Cache Components, leituras dinâmicas (banco, sessão, `params`) precisam estar em `<Suspense>`. <explique o benefício: a parte estática chega instantânea>
+
+**O que escolhi não testar.**
+Wrappers finos de consulta e estilos. <explique o critério: testar lógica e fluxos do usuário>
+
+## Limitações conhecidas
+
+- O driver `neon-http` não suporta transações: criar um bolão e inserir o dono em `members` são operações separadas.
+- O código de convite (8 caracteres) não trata colisão nem expira.
+- Qualquer pessoa com o código entra, sem aprovação do dono.
+- Nomes de usuário repetidos não se distinguem no ranking.
+- Horários são exibidos em um fuso fixo (America/Fortaleza).
+- Resultados são lançados manualmente pelo dono (sem API de placares).
+
+## Próximos passos
+
+- Migrações versionadas (`drizzle-kit generate` e `migrate`)
+- Teste end-to-end com Playwright
+- Resultados automáticos via API
+- Vários campeonatos por bolão
+
+## Créditos
+
+Projeto de estudo, sem fins comerciais.
