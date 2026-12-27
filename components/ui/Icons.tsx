@@ -80,6 +80,14 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+export function ExitIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M10 3.5h2.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H10M7 5.5L3.5 8 7 10.5M3.5 8H9.5" />
+    </svg>
+  );
+}
+
 export function BrandMark(props: IconProps) {
   return (
     <svg

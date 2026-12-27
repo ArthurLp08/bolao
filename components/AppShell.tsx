@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ThemeToggle from "./ui/ThemeToggle";
+import SignOutButton from "./SignOutButton";
 import { BrandMark } from "./ui/Icons";
 
 export function SiteHeader({ userName }: { userName?: string }) {
@@ -18,14 +19,17 @@ export function SiteHeader({ userName }: { userName?: string }) {
         </Link>
         <div className="flex items-center gap-3">
           {userName ? (
-            <div className="flex items-center gap-2 border-r border-line pr-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded border border-line-strong bg-surface font-mono text-[11px] font-semibold uppercase text-ink">
-                {userName.slice(0, 1)}
-              </span>
-              <span className="hidden text-xs font-medium text-muted sm:inline">
-                {userName}
-              </span>
-            </div>
+            <>
+              <div className="flex items-center gap-2 border-r border-line pr-3">
+                <span className="flex h-6 w-6 items-center justify-center rounded border border-line-strong bg-surface font-mono text-[11px] font-semibold uppercase text-ink">
+                  {userName.slice(0, 1)}
+                </span>
+                <span className="hidden max-w-28 truncate text-xs font-medium text-muted sm:inline">
+                  {userName}
+                </span>
+              </div>
+              <SignOutButton />
+            </>
           ) : null}
           <ThemeToggle />
         </div>
