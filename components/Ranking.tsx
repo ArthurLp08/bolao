@@ -18,7 +18,7 @@ export default async function Ranking({
 
   if (poolMatches.length === 0) {
     return (
-      <section id="ranking" className="scroll-mt-24">
+      <section>
         <SectionHeading eyebrow="Classificação" title="Ranking" meta="00" />
         <p className="mt-6 text-sm text-muted">
           O ranking aparece quando o bolão tiver partidas e palpites.
@@ -48,7 +48,7 @@ export default async function Ranking({
   const nameById = new Map(users.map((u) => [u.id, u.name]));
 
   return (
-    <section id="ranking" className="scroll-mt-24">
+    <section>
       <SectionHeading
         eyebrow="Classificação"
         title="Ranking"
