@@ -57,8 +57,8 @@ Desempate no ranking: mais placares exatos.
 ## Como rodar
 
 ```bash
-git clone https://github.com/ArthurLp08/<nome-do-repositorio>
-cd <nome-do-repositorio>
+git clone https://github.com/ArthurLp08/bolao
+cd bolao
 npm install
 ```
 
